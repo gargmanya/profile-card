@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal Profile</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7fb; --card: #fff; --text: #0b1220;
+      --muted: #526174; --accent: #0f766e; --accent2: #059669;
+      --banner: #0f766e; --on-gradient: #fff; --surface: #edf7f4;
+      --line: #dce5e6; --shadow: 0 18px 48px #163b4320;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #070b14; --card: #0e1524; --text: #e6ebf7;
+      --muted: #a8b6cb; --accent: #2dd4bf; --accent2: #34d399;
+      --banner: #115e59; --on-gradient: #08231f; --surface: #172e35;
+      --line: #29394a; --shadow: 0 18px 48px #0006;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100svh;
+      display: grid; place-items: center; padding: 24px;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    button, a { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--accent2); outline-offset: 3px; }
+    .card {
+      width: min(100%, 540px); border-radius: 26px; overflow: hidden;
+      background: var(--card); box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+    }
+    .banner {
+      height: 112px; background: var(--banner); display: flex;
+      align-items: flex-start; justify-content: flex-end; padding: 16px;
+    }
+    .theme {
+      width: 40px; height: 40px; display: grid; place-items: center;
+      border: 1px solid #ffffff80; border-radius: 50%; background: #ffffff20; color: white;
+    }
+    .theme:focus-visible { outline-color: white; }
+    .theme svg { width: 21px; height: 21px; }
+    .content { padding: 0 28px 28px; }
+    .identity { display: flex; align-items: center; gap: 16px; }
+    .avatar, .primary { background: linear-gradient(125deg, var(--accent), var(--accent2)); color: var(--on-gradient); }
+    .avatar {
+      position: relative; z-index: 1; flex: 0 0 92px; height: 92px;
+      margin-top: -44px; border-radius: 23px; border: 3px solid var(--card);
+      display: grid; place-items: center; font-size: 2rem; font-weight: 750;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.65rem, 5vw, 2.15rem); line-height: 1.15; letter-spacing: -.04em; }
+    .role { color: var(--muted); font-size: .91rem; margin-top: 5px; }
+    .pills, .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pills { margin-top: 18px; }
+    .pill, .tag {
+      background: var(--surface); color: var(--accent); border-radius: 999px;
+      padding: 5px 11px; font-size: .8rem; font-weight: 600;
+    }
+    .dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: #22c55e; margin-right: 7px; animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 5px #22c55e30; } }
+    .bio { margin-top: 17px; font-size: .94rem; }
+    .tabs { display: flex; margin-top: 22px; border-bottom: 1px solid var(--line); }
+    .tab {
+      flex: 1; padding: 11px 4px; border: 0; border-bottom: 3px solid transparent;
+      background: transparent; color: var(--muted); font-weight: 650; font-size: .9rem;
+    }
+    .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+    .panel { padding-top: 18px; }
+    [hidden] { display: none !important; }
+    h2 { font-size: 1rem; margin-bottom: 12px; }
+    h3 { font-size: .97rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+    .stat { border: 1px solid var(--line); border-radius: 13px; padding: 10px; }
+    .stat strong { display: block; color: var(--accent); font-size: 1.35rem; }
+    .stat span { display: block; color: var(--muted); font-size: .74rem; line-height: 1.35; }
+    .skill { margin-bottom: 14px; }
+    .skill-label { display: flex; justify-content: space-between; font-size: .86rem; font-weight: 650; }
+    .track { height: 7px; background: var(--line); border-radius: 8px; overflow: hidden; margin: 6px 0; }
+    .fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: inherit; animation: grow .8s ease-out both; transform-origin: left; }
+    @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .tag { padding: 2px 8px; font-size: .72rem; }
+    .timeline { border-left: 2px solid var(--line); margin-left: 5px; padding-left: 17px; }
+    .entry { position: relative; margin-bottom: 18px; }
+    .entry::before { content: ""; position: absolute; left: -23px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent2); }
+    .date { color: var(--muted); font-size: .8rem; margin: 3px 0; }
+    .entry ul { padding-left: 17px; margin: 7px 0 0; font-size: .88rem; }
+    .project { border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .project p { font-size: .87rem; color: var(--muted); margin: 5px 0 9px; }
+    .actions { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px; }
+    .primary { width: 100%; border: 0; padding: 12px; border-radius: 12px; font-weight: 750; }
+    .links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 9px; }
+    .secondary {
+      display: grid; place-items: center; text-decoration: none; text-align: center;
+      padding: 9px 5px; border: 1px solid var(--line); border-radius: 10px;
+      background: var(--card); color: var(--text); font-size: .84rem; font-weight: 600;
+    }
+    .secondary:hover { background: var(--surface); }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--card); padding: 10px 17px;
+      border-radius: 12px; box-shadow: var(--shadow); font-size: .9rem; z-index: 5;
+    }
+    @media (max-width: 420px) {
+      body { padding: 12px; }
+      .content { padding: 0 16px 20px; }
+      .identity { gap: 10px; }
+      .links { grid-template-columns: repeat(2, 1fr); }
+      .stat { padding: 7px; }
+    }
+    @media (max-width: 320px) {
+      .identity { flex-wrap: wrap; }
+      .avatar { flex-basis: 76px; height: 76px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="name">
+    <div class="banner"><button class="theme" id="theme" type="button" aria-label="Toggle dark mode"></button></div>
+    <div class="content">
+      <header>
+        <div class="identity">
+          <div class="avatar" id="avatar" aria-hidden="true"></div>
+          <div><h1 id="name"></h1><p class="role" id="role"></p></div>
+        </div>
+        <div class="pills" id="pills"></div>
+        <p class="bio" id="bio"></p>
+      </header>
+      <div class="tabs" role="tablist" aria-label="Profile sections" id="tabs"></div>
+      <div id="panels"></div>
+      <footer class="actions">
+        <button class="primary" id="save" type="button">Save contact</button>
+        <div class="links">
+          <button class="secondary" id="copy" type="button">Copy email</button>
+          <a class="secondary" id="github" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="secondary" id="linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+      </footer>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script>
+    const CONFIG = {
+      name: 'Manya Garg', initials: 'MG',
+      title: 'Software Engineer · Full Stack & API Integrations',
+      org: 'Oppexl', status: 'SDE-1 @ Oppexl', location: 'Gurugram, IN',
+      bio: 'Full-stack engineer who turns requirements into working features. I ship React + Node/Django products, integrate third-party APIs and debug what breaks in production.',
+      email: 'manya21072004@gmail.com',
+      github: 'https://github.com/gargmanya',
+      linkedin: 'https://linkedin.com/in/manyagarg21',
+      stats: [
+        ['50+', 'third-party APIs integrated'],
+        ['7+', 'product features shipped'],
+        ['50K+', 'records synced live']
+      ],
+      skills: [
+        { name: 'Python/Django', percent: 92, tags: ['Django', 'Python'] },
+        { name: 'Node.js/NestJS', percent: 86, tags: ['Node.js', 'NestJS'] },
+        { name: 'React/TypeScript', percent: 82, tags: ['React', 'TypeScript'] }
+      ],
+      // Suggested resume bullets. Edit these to reflect your actual responsibilities.
+      experience: [
+        { role: 'SDE-1', org: 'Oppexl', dates: 'Aug 2026–Present', bullets: [
+          'Build full stack features and integrate third-party APIs.',
+          'Investigate production issues and improve data sync workflows.'
+        ] },
+        { role: 'Software Developer Intern', org: 'TartanHQ', dates: 'Aug 2025–Jul 2026', bullets: [
+          'Developed product features across frontend and backend services.',
+          'Supported API integrations and resolved application bugs.'
+        ] },
+        { role: 'Full Stack Intern', org: 'Oppexl', dates: 'Jun–Jul 2025', bullets: [
+          'Implemented user interface components and backend endpoints.',
+          'Collaborated on feature fixes and integration debugging.'
+        ] }
+      ],
+      projects: [
+        { name: 'Distributed API Rate Limiter', tags: ['Node', 'Redis', 'WebSockets'], description: 'A distributed service for managing request rates and sharing live usage updates.' },
+        { name: 'Real-time Expense Tracker', tags: ['React', 'MySQL', 'Socket.io'], description: 'An expense tracking app with live updates across connected clients.' }
+      ],
+      sections: ['About', 'Experience', 'Projects']
+    };
+    const $ = id => document.getElementById(id);
+    const root = document.documentElement;
+    const icons = {
+      sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>',
+      moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg>'
+    };
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function tags(items) {
+      const group = element('div', 'tags');
+      items.forEach(item => group.append(element('span', 'tag', item)));
+      return group;
+    }
+    function setTheme(dark) {
+      root.dataset.theme = dark ? 'dark' : 'light';
+      $('theme').innerHTML = dark ? icons.sun : icons.moon;
+      $('theme').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    function toggleTheme() {
+      const dark = root.dataset.theme !== 'dark';
+      setTheme(dark);
+      try { localStorage.setItem('profile-theme', dark ? 'dark' : 'light'); } catch (_) {}
+    }
+    let stored;
+    try { stored = localStorage.getItem('profile-theme'); } catch (_) {}
+    setTheme(stored === 'dark' || (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches));
+    $('theme').addEventListener('click', toggleTheme);
+    document.title = CONFIG.name + ' | Profile';
+    $('name').textContent = CONFIG.name;
+    $('avatar').textContent = CONFIG.initials;
+    $('role').textContent = CONFIG.title;
+    $('bio').textContent = CONFIG.bio;
+    const status = element('span', 'pill');
+    status.append(element('span', 'dot'), document.createTextNode(CONFIG.status));
+    $('pills').append(status, element('span', 'pill', CONFIG.location));
+    $('github').href = CONFIG.github;
+    $('linkedin').href = CONFIG.linkedin;
+    const tabs = [], panels = [];
+    CONFIG.sections.forEach((name, i) => {
+      const tab = element('button', 'tab', name);
+      tab.type = 'button'; tab.id = 'tab-' + i;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', 'panel-' + i);
+      const panel = element('section', 'panel');
+      panel.id = 'panel-' + i;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      panel.tabIndex = 0;
+      $('tabs').append(tab); $('panels').append(panel);
+      tabs.push(tab); panels.push(panel);
+      tab.addEventListener('click', () => selectTab(i));
+      tab.addEventListener('keydown', event => {
+        let next;
+        if (event.key === 'ArrowRight') next = (i + 1) % tabs.length;
+        if (event.key === 'ArrowLeft') next = (i + tabs.length - 1) % tabs.length;
+        if (event.key === 'Home') next = 0;
+        if (event.key === 'End') next = tabs.length - 1;
+        if (next !== undefined) { event.preventDefault(); selectTab(next, true); }
+      });
+    });
+    function selectTab(index, focus = false) {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        panels[i].hidden = i !== index;
+      });
+      if (focus) tabs[index].focus();
+    }
+    const stats = element('div', 'stats');
+    CONFIG.stats.forEach(([value, label]) => {
+      const stat = element('div', 'stat');
+      stat.append(element('strong', '', value), element('span', '', label));
+      stats.append(stat);
+    });
+    panels[0].append(stats, element('h2', '', 'Technical skills'));
+    CONFIG.skills.forEach(skill => {
+      const row = element('div', 'skill');
+      const label = element('div', 'skill-label');
+      label.append(element('span', '', skill.name), element('span', '', skill.percent + '%'));
+      const track = element('div', 'track');
+      track.setAttribute('role', 'meter');
+      track.setAttribute('aria-label', skill.name);
+      track.setAttribute('aria-valuemin', '0'); track.setAttribute('aria-valuemax', '100');
+      track.setAttribute('aria-valuenow', String(skill.percent));
+      const fill = element('div', 'fill');
+      fill.style.width = skill.percent + '%';
+      track.append(fill); row.append(label, track, tags(skill.tags)); panels[0].append(row);
+    });
+    const timeline = element('div', 'timeline');
+    CONFIG.experience.forEach(job => {
+      const entry = element('article', 'entry');
+      const list = element('ul');
+      job.bullets.forEach(b => list.append(element('li', '', b)));
+      entry.append(element('h3', '', job.role + ' at ' + job.org), element('p', 'date', job.dates), list);
+      timeline.append(entry);
+    });
+    panels[1].append(timeline);
+    CONFIG.projects.forEach(project => {
+      const card = element('article', 'project');
+      card.append(element('h3', '', project.name), element('p', '', project.description), tags(project.tags));
+      panels[2].append(card);
+    });
+    selectTab(0);
+    document.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+      if (event.key.toLowerCase() === 't') toggleTheme();
+      if (['1', '2', '3'].includes(event.key)) selectTab(Number(event.key) - 1);
+    });
+    let toastTimer;
+    function toast(message) {
+      $('toast').textContent = message; $('toast').hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2800);
+    }
+    $('copy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(CONFIG.email);
+        toast('Email copied');
+      } catch (_) {
+        const field = element('textarea');
+        field.value = CONFIG.email;
+        field.style.position = 'fixed'; field.style.opacity = '0';
+        document.body.append(field); field.select();
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch (_) {}
+        field.remove(); $('copy').focus();
+        if (copied) toast('Email copied');
+        else { window.prompt('Copy email:', CONFIG.email); }
+      }
+    });
+    function vEscape(value) {
+      return value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
+    }
+    $('save').addEventListener('click', () => {
+      const vcard = [
+        'BEGIN:VCARD', 'VERSION:3.0', 'FN:' + vEscape(CONFIG.name),
+        'N:' + vEscape(CONFIG.name.split(' ').slice(-1)[0]) + ';' + vEscape(CONFIG.name.split(' ').slice(0, -1).join(' ')) + ';;;',
+        'TITLE:' + vEscape(CONFIG.title), 'ORG:' + vEscape(CONFIG.org),
+        'EMAIL:' + vEscape(CONFIG.email), 'URL:' + CONFIG.github, 'URL:' + CONFIG.linkedin,
+        'END:VCARD', ''
+      ].join('\r\n');
+      const url = URL.createObjectURL(new Blob([vcard], { type: 'text/vcard;charset=utf-8' }));
+      const link = element('a');
+      link.href = url; link.download = CONFIG.name.replace(/\s+/g, '_') + '.vcf';
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  </script>
+</body>
+</html>
